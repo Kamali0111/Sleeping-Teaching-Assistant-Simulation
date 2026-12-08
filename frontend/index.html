@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sleeping Teaching Assistant &mdash; OS Simulation</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2338bdf8'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='14' font-weight='bold' text-anchor='middle' fill='%23041020'%3ETA%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">TA</div>
+        <div>
+          <h1>Sleeping Teaching Assistant</h1>
+          <p>POSIX pthreads &amp; semaphores &middot; C backend on port 8081</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="connection" class="conn conn--off">&#9679; connecting</span>
+        <span id="statusPill" class="pill pill--stopped">Stopped</span>
+      </div>
+    </header>
+
+    <section class="panel controls" aria-label="Simulation controls">
+      <div class="control-fields">
+        <div class="field">
+          <label for="studentsInput">Students <span class="hint">1&ndash;20</span></label>
+          <div class="field-row">
+            <input id="studentsInput" type="range" min="1" max="20" step="1" value="5" />
+            <output id="studentsOut" for="studentsInput">5</output>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="chairsInput">Waiting chairs <span class="hint">1&ndash;10</span></label>
+          <div class="field-row">
+            <input id="chairsInput" type="range" min="1" max="10" step="1" value="3" />
+            <output id="chairsOut" for="chairsInput">3</output>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="speedInput">Simulation speed <span class="hint" id="speedHint">1.00&times;</span></label>
+          <div class="field-row">
+            <input id="speedInput" type="range" min="0.25" max="4" step="0.25" value="1" />
+            <output id="speedOut" for="speedInput">1.00&times;</output>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-actions">
+        <button id="startBtn" class="btn btn--primary" type="button">Start</button>
+        <button id="stopBtn" class="btn" type="button" disabled>Stop</button>
+        <button id="resetBtn" class="btn btn--ghost" type="button">Reset</button>
+      </div>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    </section>
+
+    <main class="layout">
+      <section class="panel stage" aria-label="Classroom visualisation">
+        <div class="stage-head">
+          <h2>Classroom</h2>
+          <div class="legend">
+            <span class="dot dot--programming"></span>programming
+            <span class="dot dot--waiting"></span>waiting
+            <span class="dot dot--help"></span>with TA
+          </div>
+        </div>
+
+        <div id="taCard" class="ta-card">
+          <div class="ta-avatar" id="taIcon" aria-hidden="true">&#128164;</div>
+          <div class="ta-info">
+            <span class="ta-label">Teaching Assistant</span>
+            <strong id="taState">Sleeping</strong>
+            <span id="taDetail" class="muted">No student at the desk</span>
+          </div>
+          <div class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></div>
+        </div>
+
+        <div class="section-head">
+          <h3>Waiting chairs <span id="chairSummary" class="muted">0 / 3 occupied</span></h3>
+        </div>
+        <div id="chairs" class="chairs"></div>
+
+        <div class="section-head">
+          <h3>Students <span id="studentSummary" class="muted">0 total</span></h3>
+        </div>
+        <div id="studentsGrid" class="students"></div>
+      </section>
+
+      <aside class="side">
+        <section class="panel stats" aria-label="Live statistics">
+          <h2>Live statistics</h2>
+          <div class="stat-grid">
+            <div class="stat">
+              <span>Sessions completed</span>
+              <strong id="statSessions">0</strong>
+            </div>
+            <div class="stat">
+              <span>Students turned away</span>
+              <strong id="statTurnedAway">0</strong>
+            </div>
+            <div class="stat">
+              <span>Students waiting</span>
+              <strong id="statWaiting">0</strong>
+            </div>
+            <div class="stat">
+              <span>Free chairs</span>
+              <strong id="statFreeChairs">0</strong>
+            </div>
+            <div class="stat">
+              <span>Events generated</span>
+              <strong id="statEvents">0</strong>
+            </div>
+            <div class="stat">
+              <span>Uptime</span>
+              <strong id="statUptime">00:00</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel log" aria-label="Event log">
+          <div class="log-head">
+            <h2>Event log</h2>
+            <span id="logCount" class="muted">0 events</span>
+          </div>
+          <ul id="eventLog" class="log-list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Student threads: <code>pthread_create</code> &middot; chairs: <code>sem_trywait</code> &middot; TA wake-up: <code>sem_post</code></span>
+      <span>Port 8081 &middot; Linux/WSL</span>
+    </footer>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
