@@ -1,0 +1,9 @@
+.git
+.git
+*.zip
+.DS_Store
+.vscode
+.idea
+backend/*.o
+backend/*.d
+backend/sleeping-ta-server
